@@ -1,0 +1,42 @@
+:root {
+  --cc-navy: #0b2545;
+  --cc-orange: #ff7a00;
+  --cc-gray: #5c6b7a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--cc-navy);
+}
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  border-bottom: 1px solid #e4e9ef;
+}
+
+.site-header .logo {
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--cc-navy);
+  text-decoration: none;
+}
+
+.site-header nav a {
+  margin-left: 1.5rem;
+  color: var(--cc-gray);
+  text-decoration: none;
+}
+
+.site-footer {
+  padding: 2rem;
+  color: var(--cc-gray);
+  font-size: 0.875rem;
+}
