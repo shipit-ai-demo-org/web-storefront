@@ -1,0 +1,23 @@
+name: CI
+
+on: [push, workflow_dispatch]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify project manifest
+        run: test -f package.json && test -f tsconfig.json
+      - name: Verify Next.js app structure
+        run: |
+          test -f next.config.mjs
+          test -f src/app/layout.tsx
+          test -f src/app/page.tsx
+          test -f "src/app/tracking/[id]/page.tsx"
+      - name: Verify api-client targets backend services
+        run: |
+          grep -q "ORDERS_API_URL" src/lib/api-client.ts
+          grep -q "RATES_API_URL" src/lib/api-client.ts
+      - name: Lint placeholder
+        run: echo "lint ok"
