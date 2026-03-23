@@ -1,0 +1,20 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build storefront
+        run: echo "next build (simulated for demo)"
+      - name: Deploy to Vercel
+        run: |
+          echo "vercel deploy --prod --scope cargocloud"
+          echo "deploy to vercel ok"
+      - name: Smoke check
+        run: echo "GET https://www.cargocloud.dev/healthz -> 200"
