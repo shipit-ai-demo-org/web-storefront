@@ -42,6 +42,17 @@ export interface RateQuoteRequest {
   weightKg: number;
 }
 
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly path: string,
+    message?: string,
+  ) {
+    super(message ?? `Request to ${path} failed with ${status}`);
+    this.name = 'ApiError';
+  }
+}
+
 async function request<T>(baseUrl: string, path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${baseUrl}${path}`, {
     ...init,
@@ -49,7 +60,8 @@ async function request<T>(baseUrl: string, path: string, init?: RequestInit): Pr
     next: { revalidate: 30 },
   });
   if (!res.ok) {
-    throw new Error(`Request to ${path} failed with ${res.status}`);
+    const body = await res.text().catch(() => '');
+    throw new ApiError(res.status, path, body || undefined);
   }
   return (await res.json()) as T;
 }
