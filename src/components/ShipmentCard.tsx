@@ -13,7 +13,9 @@ export function ShipmentCard({ shipment }: { shipment: Shipment }) {
     <article className="shipment-card">
       <header>
         <span className="tracking-number">{shipment.trackingNumber}</span>
-        <span className="status-badge">{STATUS_LABELS[shipment.status]}</span>
+        <span className={`status-badge status-${shipment.status}`}>
+          {STATUS_LABELS[shipment.status] ?? shipment.status}
+        </span>
       </header>
       <dl>
         <dt>From</dt>
