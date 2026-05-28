@@ -6,6 +6,11 @@ interface TrackingPageProps {
   params: Promise<{ id: string }>;
 }
 
+export async function generateMetadata({ params }: TrackingPageProps) {
+  const { id } = await params;
+  return { title: `Tracking ${id}` };
+}
+
 export default async function TrackingPage({ params }: TrackingPageProps) {
   const { id } = await params;
 
