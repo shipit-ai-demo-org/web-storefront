@@ -12,6 +12,18 @@ const ORDERS_API_URL =
 const RATES_API_URL =
   process.env.RATES_API_URL ?? 'https://rates.internal.cargocloud.dev';
 
+/** Default cache window for shipment lookups and other slow-moving data. */
+const DEFAULT_REVALIDATE_SECONDS = 30;
+
+/**
+ * Rate quotes move with carrier surcharges and fuel indexes, so they get a
+ * much shorter window than shipment data. Tune via env without a deploy;
+ * set to 0 to disable caching entirely.
+ */
+const RATE_QUOTE_REVALIDATE_SECONDS = Number(
+  process.env.RATE_QUOTE_REVALIDATE_SECONDS ?? 10,
+);
+
 export interface Shipment {
   id: string;
   trackingNumber: string;
@@ -53,11 +65,17 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(baseUrl: string, path: string, init?: RequestInit): Promise<T> {
+interface RequestOptions extends RequestInit {
+  /** Seconds before Next.js revalidates the cached response; 0 = no-store. */
+  revalidate?: number;
+}
+
+async function request<T>(baseUrl: string, path: string, init?: RequestOptions): Promise<T> {
+  const { revalidate = DEFAULT_REVALIDATE_SECONDS, ...rest } = init ?? {};
   const res = await fetch(`${baseUrl}${path}`, {
-    ...init,
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...init?.headers },
-    next: { revalidate: 30 },
+    ...rest,
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...rest.headers },
+    ...(revalidate > 0 ? { next: { revalidate } } : { cache: 'no-store' as const }),
   });
   if (!res.ok) {
     const body = await res.text().catch(() => '');
@@ -74,5 +92,6 @@ export function getRateQuotes(body: RateQuoteRequest): Promise<RateQuote[]> {
   return request<RateQuote[]>(RATES_API_URL, '/v1/quotes', {
     method: 'POST',
     body: JSON.stringify(body),
+    revalidate: RATE_QUOTE_REVALIDATE_SECONDS,
   });
 }
